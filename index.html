@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>모모의 ABC 산책</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="모모 ABC">
+<meta name="theme-color" content="#ffb36b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- 타이틀 -->
+  <section id="title" class="screen active">
+    <div class="title-bg"></div>
+    <div class="title-cat"></div>
+    <div class="title-box">
+      <h1><span class="t-en">Momo's ABC Walk</span><span class="t-ko">고양이 모모의 알파벳 산책</span></h1>
+      <button class="btn big" id="btnStart">시작하기 ▶</button>
+      <div class="row">
+        <button class="btn" id="btnBook">📖 단어 도감</button>
+        <button class="btn" id="btnSettings">⚙️ 설정</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 챕터 선택 -->
+  <section id="chapters" class="screen">
+    <header class="bar">
+      <button class="icon-btn" data-go="title">⬅</button>
+      <h2>어디로 산책 갈까요?</h2>
+      <span class="total-stars"></span>
+    </header>
+    <div class="chapter-list"></div>
+  </section>
+
+  <!-- 스테이지 지도 -->
+  <section id="stages" class="screen">
+    <header class="bar">
+      <button class="icon-btn" data-go="chapters">⬅</button>
+      <h2 class="stage-title"></h2>
+      <span class="chapter-stars"></span>
+    </header>
+    <div class="stage-scroll"><div class="stage-path"></div></div>
+  </section>
+
+  <!-- 걷기 장면 -->
+  <section id="scene" class="screen">
+    <div class="sky"></div>
+    <div class="layer clouds"></div>
+    <div class="layer far"></div>
+    <div class="layer mid"></div>
+    <div class="world">
+      <div class="ground"></div>
+      <div class="things"></div>
+      <div class="cat"><div class="bubble"></div><div class="cat-body"></div></div>
+    </div>
+    <header class="hud">
+      <button class="icon-btn" id="sceneBack">⬅</button>
+      <button class="hud-title" id="sceneTitle"></button>
+      <div class="slots"></div>
+    </header>
+  </section>
+
+  <!-- 동화책 -->
+  <section id="story" class="screen">
+    <header class="bar">
+      <button class="icon-btn" id="storyBack">⬅</button>
+      <h2 class="story-title"></h2>
+      <span class="story-page"></span>
+    </header>
+    <div class="story-body">
+      <div class="story-pic"></div>
+      <div class="story-text">
+        <p class="story-en"></p>
+        <p class="story-ko"></p>
+      </div>
+    </div>
+    <footer class="story-nav">
+      <button class="btn round" id="storyPrev">◀</button>
+      <button class="btn" id="storyRead">🔊 읽어줘</button>
+      <button class="btn round" id="storyNext">▶</button>
+    </footer>
+  </section>
+
+  <!-- 단어 도감 -->
+  <section id="book" class="screen">
+    <header class="bar">
+      <button class="icon-btn" data-go="title">⬅</button>
+      <h2>📖 단어 도감 <small class="book-count"></small></h2>
+      <span></span>
+    </header>
+    <div class="book-tabs"></div>
+    <div class="book-grid"></div>
+  </section>
+
+  <div id="overlay"><div class="panel"></div></div>
+  <div id="toast"></div>
+  <div id="rotate"><div>📱↻<p>아이패드를 <b>가로</b>로 돌려 주세요</p></div></div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/voice.js"></script>
+<script src="js/core.js"></script>
+<script src="js/cat.js"></script>
+<script src="js/activities.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

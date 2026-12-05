@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>이미지 체크 · ComfyUI 프롬프트</title>
+<style>
+  :root { --ink: #4a3426; --soft: #8a6a55; --ok: #3fa35d; --miss: #e0603a; --bg: #fff8ec; --card: #fff; --line: #eadccb; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+  header { position: sticky; top: 0; z-index: 5; background: #fff3dd; border-bottom: 2px solid var(--line); padding: 14px 20px; }
+  h1 { margin: 0 0 6px; font-size: 20px; }
+  .sub { color: var(--soft); font-size: 13px; line-height: 1.6; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+  button { font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 8px; border: 1.5px solid var(--ink); background: #fff; cursor: pointer; }
+  button.on { background: var(--ink); color: #fff; }
+  code { background: #f3e9db; padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+  main { padding: 16px 20px 60px; max-width: 1200px; margin: 0 auto; }
+  section { margin-bottom: 28px; }
+  section h2 { font-size: 17px; margin: 0 0 4px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  section h2 .count { font-size: 13px; color: var(--soft); font-weight: normal; }
+  .meta { font-size: 12.5px; color: var(--soft); margin-bottom: 8px; }
+  .row { display: grid; grid-template-columns: 76px 1fr auto; gap: 12px; align-items: center; background: var(--card); border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 10px; margin-bottom: 6px; }
+  .row.ok { border-color: #bfe3c8; }
+  .thumb { width: 76px; height: 76px; border-radius: 8px; background: #f6efe4; display: flex; align-items: center; justify-content: center; font-size: 40px; overflow: hidden; }
+  .thumb img { width: 100%; height: 100%; object-fit: contain; }
+  .wide .thumb { width: 120px; height: 68px; }
+  .wide .row { grid-template-columns: 120px 1fr auto; }
+  .name { font-weight: bold; font-size: 14px; }
+  .name .st { font-size: 12px; margin-left: 6px; }
+  .st.ok { color: var(--ok); } .st.miss { color: var(--miss); }
+  .file { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--soft); }
+  .prompt { font-size: 12.5px; color: #3a2a1f; margin-top: 4px; line-height: 1.45; }
+  body.only-missing .row.ok { display: none; }
+  .neg { background: #fff; border: 1.5px dashed var(--line); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; margin-top: 8px; }
+  #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 8px 16px; border-radius: 20px; opacity: 0; transition: .2s; }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🖼️ 모모의 ABC 산책 — 이미지 체크 & ComfyUI(Qwen-Image 2512) 프롬프트</h1>
+  <div class="sub">
+    생성한 이미지를 아래 <b>파일 경로</b> 그대로 저장하면 게임에 바로 반영돼요 (없으면 이모지로 표시).
+    단어·고양이 그림은 <b>흰 배경</b>이면 충분해요(고양이 흰 배경은 게임이 자동으로 지워요).
+    <span id="summary"></span>
+  </div>
+  <div class="neg"><b>공통 네거티브 프롬프트</b> (CFG를 쓰는 워크플로라면): <span id="neg"></span> <button data-copy-neg>복사</button></div>
+  <div class="bar">
+    <button id="fMissing">없는 것만 보기</button>
+    <button id="dlTxt">⬇ 없는 이미지 프롬프트 .txt (한 줄 = 한 장)</button>
+    <button id="dlJson">⬇ 없는 이미지 목록 .json (파일명·크기·프롬프트)</button>
+    <button onclick="location.reload()">↻ 다시 확인</button>
+  </div>
+</header>
+<main id="main"></main>
+<div id="toast"></div>
+
+<script src="js/data.js"></script>
+<script>
+const SIZE = { square: [1328, 1328], wide: [1664, 928], cover: [1472, 1104] };
+const article = (w) => (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + w;
+const P = {
+  word: (w) => `${STYLE.book}. ${w.prompt || article(w.word)}. ${STYLE.object}. ${STYLE.noText}.`,
+  cat: (c) => `${STYLE.book}. Character illustration of ${STYLE.cat}, ${c.pose}. The whole body is visible with space around it, plain pure white background, no ground, no shadow. ${STYLE.noText}.`,
+  bg: (b) => `${STYLE.book}. Wide landscape background scenery: ${b.prompt}. The bottom fifth of the picture is flat open ground for characters to walk on, the middle is open and uncluttered, no characters, no animals, no people. ${STYLE.noText}.`,
+  story: (scene) => `${STYLE.book}. ${scene}. (Momo is ${STYLE.cat}.) Wide scene with a clear simple composition. ${STYLE.noText}.`,
+  ui: (u) => `${STYLE.book}. ${u.prompt}. (Momo is ${STYLE.cat}.) ${STYLE.noText}.`,
+};
+
+// 목록 만들기
+const groups = [];
+groups.push({ key: 'cat', title: '🐱 고양이 모모 (캐릭터)', meta: '정사각 1328×1328 · 흰 배경 · 모두 <b>오른쪽을 보는 옆모습</b>. 같은 모모로 보이도록 cat_idle 을 먼저 만들고, 나머지는 Qwen-Image-Edit 로 포즈만 바꾸면 일관성이 좋아요.',
+  items: CAT_ART.map(c => ({ file: `cat/${c.id}`, name: c.ko, emoji: '🐱', size: SIZE.square, prompt: P.cat(c) })) });
+groups.push({ key: 'bg', title: '🌄 배경 (8종)', meta: '가로 1664×928 · 게임에서 좌우 반전으로 이어 붙여서 길게 써요. 아래쪽 1/5 은 고양이가 걷는 평평한 땅으로.', wide: true,
+  items: Object.entries(BIOMES).map(([id, b]) => ({ file: `bg/${id}`, name: `${b.ko} (${id})`, emoji: b.deco[0], size: SIZE.wide, prompt: P.bg(b) })) });
+const used = new Set();
+CHAPTERS.filter(c => c.type !== 'story').forEach(ch => {
+  const items = [];
+  ch.stages.forEach(s => s.words.forEach(id => {
+    if (used.has(id)) return; used.add(id);
+    const w = WORDS[id];
+    items.push({ file: `words/${id}`, name: `${w.word} · ${w.ko}`, emoji: w.emoji, size: SIZE.square, prompt: P.word(w), tag: s.label });
+  }));
+  groups.push({ key: 'w-' + ch.id, title: `${ch.emoji} 단어 그림 — ${ch.ko}`, meta: '정사각 1328×1328 · 흰 배경 · 게임에서는 512px 정도로 줄여 써도 충분해요 (tools/optimize_images.py).', items });
+});
+STORIES.forEach(st => {
+  groups.push({ key: 'st-' + st.id, title: `📖 동화 — ${st.title} (${st.ko})`, meta: '가로 1664×928 · 모모가 나오는 장면은 cat_idle 을 참조 이미지로 Qwen-Image-Edit 를 쓰면 같은 고양이로 유지돼요.', wide: true,
+    items: st.pages.map((pg, i) => ({ file: `story/${st.id}_${i + 1}`, name: `${i + 1}쪽 · ${pg[0]}`, emoji: pg[2], size: SIZE.wide, prompt: P.story(pg[3]) })) });
+});
+groups.push({ key: 'ui', title: '🏷️ 타이틀 · 챕터 표지 (선택)', meta: '타이틀 1664×928, 표지 1472×1104(4:3).', wide: true,
+  items: UI_ART.map(u => ({ file: `ui/${u.id}`, name: u.ko, emoji: '🖼️', size: u.id === 'title' ? SIZE.wide : SIZE.cover, prompt: P.ui(u) })) });
+
+// 렌더 + 존재 확인
+const main = document.getElementById('main');
+const all = [];
+let okN = 0, totalN = 0;
+groups.forEach(g => {
+  const sec = document.createElement('section'); if (g.wide) sec.className = 'wide';
+  sec.innerHTML = `<h2>${g.title} <span class="count"></span> <button>없는 것 프롬프트 복사</button></h2><div class="meta">${g.meta}</div>`;
+  main.appendChild(sec);
+  let ok = 0;
+  const cnt = sec.querySelector('.count');
+  const upd = () => { cnt.textContent = `${ok} / ${g.items.length} 완료`; };
+  upd();
+  sec.querySelector('h2 button').onclick = () => copy(g.items.filter(i => !i.ok).map(i => i.prompt).join('\n'), `${g.items.filter(i => !i.ok).length}개 복사됨`);
+  g.items.forEach(it => {
+    totalN++; all.push(it);
+    const path = `${CONFIG.base}${it.file}.${CONFIG.imgExt}`;
+    it.path = path;
+    const row = document.createElement('div'); row.className = 'row';
+    row.innerHTML = `<div class="thumb">${it.emoji}</div>
+      <div><div class="name">${it.name}<span class="st miss">● 없음</span></div>
+      <div class="file">${path} · ${it.size[0]}×${it.size[1]}</div>
+      <div class="prompt"></div></div>
+      <div><button>복사</button></div>`;
+    row.querySelector('.prompt').textContent = it.prompt;
+    row.querySelector('button').onclick = () => copy(it.prompt, '프롬프트 복사됨');
+    sec.appendChild(row);
+    const im = new Image();
+    im.onload = () => {
+      it.ok = true; ok++; okN++; upd(); summary();
+      row.classList.add('ok'); const st = row.querySelector('.st'); st.className = 'st ok'; st.textContent = `● 있음 (${im.naturalWidth}×${im.naturalHeight})`;
+      const t = row.querySelector('.thumb'); t.innerHTML = ''; t.appendChild(im);
+    };
+    im.src = path;
+  });
+});
+function summary() { document.getElementById('summary').innerHTML = `<br>전체 <b>${okN} / ${totalN}</b> 장 준비됨.`; }
+summary();
+document.getElementById('neg').textContent = STYLE.negative;
+document.querySelector('[data-copy-neg]').onclick = () => copy(STYLE.negative, '네거티브 복사됨');
+document.getElementById('fMissing').onclick = (e) => { document.body.classList.toggle('only-missing'); e.target.classList.toggle('on'); };
+function dl(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); }
+document.getElementById('dlTxt').onclick = () => dl('momo_prompts_missing.txt', all.filter(i => !i.ok).map(i => i.prompt).join('\n'), 'text/plain');
+document.getElementById('dlJson').onclick = () => dl('momo_prompts_missing.json', JSON.stringify(all.filter(i => !i.ok).map(i => ({ file: i.path, width: i.size[0], height: i.size[1], prompt: i.prompt, negative: STYLE.negative })), null, 2), 'application/json');
+function copy(text, msg) {
+  const done = () => { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 1400); };
+  if (navigator.clipboard && isSecureContext) navigator.clipboard.writeText(text).then(done);
+  else { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done(); }
+}
+</script>
+</body>
+</html>
