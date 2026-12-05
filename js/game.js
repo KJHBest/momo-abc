@@ -119,7 +119,7 @@ const CatLook = {
     return this.srcs[pose];
   },
   async into(box, pose) {
-    box.innerHTML = CAT_SVG;
+    box.innerHTML = catSVG();
     const s = await this.get(pose);
     if (s) { box.innerHTML = ''; const i = el('img'); i.src = s; i.draggable = false; box.appendChild(i); }
   },
@@ -278,7 +278,7 @@ const Scene = {
   },
 
   async loadCat() {
-    this.catBody.innerHTML = CAT_SVG;
+    this.catBody.innerHTML = catSVG();
     this.frames = { idle: await CatLook.get('cat_idle') };
     if (!this.running) return;
     if (this.frames.idle) {

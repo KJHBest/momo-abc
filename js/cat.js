@@ -85,3 +85,8 @@ const CAT_SVG = `<svg class="catsvg" viewBox="0 0 230 190" aria-hidden="true">
 <path d="M152 93q-14-4-27-3M152 97q-13 1-25 7M192 93q10-4 23-4M192 97q10 1 21 6" fill="none" stroke="#7a4a2b" stroke-width="1.1" stroke-linecap="round" opacity=".55"/>
 </g>
 </svg>`;
+
+/* 같은 페이지에 고양이가 여러 마리 들어가도(타이틀·걷기 장면) 각자 자기 그라데이션·클립을 쓰도록 id를 매번 새로 붙인다.
+   id가 겹치면 숨겨진 화면(display:none)의 정의를 참조하게 되어 Chrome·Firefox 등에서 색이 빠진다. */
+let _catN = 0;
+function catSVG() { const n = ++_catN; return CAT_SVG.replace(/momo-/g, `momo${n}-`); }
