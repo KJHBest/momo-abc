@@ -3,117 +3,147 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>모모의 ABC 산책</title>
+<title>모모의 뉴욕 ABC 산책</title>
+<meta name="description" content="고양이 모모와 3D 뉴욕 골목을 걸으며 배우는 알파벳·파닉스">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="모모 ABC">
-<meta name="theme-color" content="#ffb36b">
+<meta name="theme-color" content="#16181f">
+<meta name="app-version" content="1307610a33">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Jua&display=swap" rel="stylesheet">
+<!-- 글꼴이 늦어도 화면은 먼저 뜨도록 따로 불러옴. 내용은 tools/make_fonts.py 가 만듦 -->
+<link id="fontCss" rel="stylesheet" href="assets/fonts/fonts.css" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/activities.css">
+<script>
+  // 3D 모듈(js/scene3d.js)은 늦게 도착하므로 "준비됨" 약속을 먼저 만들어 둔다
+  window.Scene3DReady = new Promise(function (r) { window._scene3DReady = r; });
+  window.Studio3DReady = new Promise(function (r) { window._studioReady = r; });
+</script>
 </head>
 <body>
 <div id="app">
+  <canvas id="gl"></canvas>
+  <div id="backdrop"></div>
 
-  <!-- 타이틀 -->
+  <!-- 타이틀: 뒤에서 3D 거리가 움직이므로 위에 얹는 것만 -->
   <section id="title" class="screen active">
-    <div class="title-bg"></div>
-    <div class="title-cat"></div>
+    <div class="title-shade"></div>
     <div class="title-box">
-      <h1><span class="t-en">Momo's ABC Walk</span><span class="t-ko">고양이 모모의 알파벳 산책</span></h1>
-      <button class="btn big" id="btnStart">시작하기 ▶</button>
-      <div class="row">
-        <button class="btn" id="btnBook">📖 단어 도감</button>
-        <button class="btn" id="btnSettings">⚙️ 설정</button>
+      <h1 class="marquee"></h1>
+      <button class="ticket" id="btnStart">
+        <span class="tk-hole"></span>
+        <span class="tk-main"><b>시작하기</b><small>모모랑 뉴욕 산책 가기</small></span>
+        <span class="tk-paw"></span>
+        <span class="tk-go"><i data-icon="next"></i></span>
+        <span class="tk-stripe"></span>
+      </button>
+      <div class="title-row">
+        <button class="plate" id="btnBook"><i data-icon="book"></i><span>단어 도감</span></button>
+        <button class="plate" id="btnSettings"><i data-icon="gear"></i><span>설정</span></button>
       </div>
     </div>
   </section>
 
-  <!-- 챕터 선택 -->
-  <section id="chapters" class="screen">
+  <!-- 챕터 선택: 지하철 노선 안내판 -->
+  <section id="chapters" class="screen tiled">
     <header class="bar">
-      <button class="icon-btn" data-go="title">⬅</button>
-      <h2>어디로 산책 갈까요?</h2>
-      <span class="total-stars"></span>
+      <button class="icon-btn" data-go="title" aria-label="뒤로"><i data-icon="back"></i></button>
+      <h2>어느 거리로 갈까요?</h2>
+      <span class="total-stars tally"></span>
     </header>
     <div class="chapter-list"></div>
   </section>
 
-  <!-- 스테이지 지도 -->
+  <!-- 스테이지 지도: 지하철 노선도 -->
   <section id="stages" class="screen">
     <header class="bar">
-      <button class="icon-btn" data-go="chapters">⬅</button>
+      <button class="icon-btn" data-go="chapters" aria-label="뒤로"><i data-icon="back"></i></button>
       <h2 class="stage-title"></h2>
-      <span class="chapter-stars"></span>
+      <span class="chapter-stars tally"></span>
     </header>
     <div class="stage-scroll"><div class="stage-path"></div></div>
   </section>
 
-  <!-- 걷기 장면 -->
+  <!-- 걷기 장면: 3D 는 #gl 에 그려지고 여기엔 안내만 얹힘 -->
   <section id="scene" class="screen">
-    <div class="sky"></div>
-    <div class="layer clouds"></div>
-    <div class="layer far"></div>
-    <div class="layer mid"></div>
-    <div class="world">
-      <div class="ground"></div>
-      <div class="things"></div>
-      <div class="cat"><div class="bubble"></div><div class="cat-body"></div></div>
-    </div>
+    <div id="guideArrow"><i data-icon="arrowUp"></i></div>
+    <div id="tapHand"><i data-icon="hand"></i></div>
+    <div id="speechBubble"></div>
+    <div id="joystick"><i></i></div>
     <header class="hud">
-      <button class="icon-btn" id="sceneBack">⬅</button>
+      <button class="icon-btn glass" id="sceneBack" aria-label="지도로"><i data-icon="back"></i></button>
       <button class="hud-title" id="sceneTitle"></button>
+      <div class="coins"><b id="coinFace" class="coin-face"></b><span id="coinCount">0</span></div>
       <div class="slots"></div>
     </header>
+    <div class="no3d"></div>
   </section>
 
   <!-- 동화책 -->
-  <section id="story" class="screen">
+  <section id="story" class="screen tiled">
     <header class="bar">
-      <button class="icon-btn" id="storyBack">⬅</button>
+      <button class="icon-btn" id="storyBack" aria-label="뒤로"><i data-icon="back"></i></button>
       <h2 class="story-title"></h2>
-      <span class="story-page"></span>
+      <span class="story-page tally"></span>
     </header>
     <div class="story-body">
-      <div class="story-pic"></div>
-      <div class="story-text">
-        <p class="story-en"></p>
-        <p class="story-ko"></p>
+      <div class="story-frame"><div class="story-pic"></div></div>
+      <div class="story-row">
+        <button class="page-btn" id="storyPrev" aria-label="앞 장"><i data-icon="prev"></i></button>
+        <div class="story-text">
+          <button class="btn round blue" id="storyRead" aria-label="읽어 줘"><i data-icon="speaker"></i></button>
+          <div class="story-lines">
+            <p class="story-en"></p>
+            <p class="story-ko"></p>
+          </div>
+        </div>
+        <button class="page-btn go" id="storyNext" aria-label="다음 장"></button>
       </div>
     </div>
-    <footer class="story-nav">
-      <button class="btn round" id="storyPrev">◀</button>
-      <button class="btn" id="storyRead">🔊 읽어줘</button>
-      <button class="btn round" id="storyNext">▶</button>
-    </footer>
   </section>
 
   <!-- 단어 도감 -->
-  <section id="book" class="screen">
+  <section id="book" class="screen tiled">
     <header class="bar">
-      <button class="icon-btn" data-go="title">⬅</button>
-      <h2>📖 단어 도감 <small class="book-count"></small></h2>
-      <span></span>
+      <button class="icon-btn" data-go="title" aria-label="뒤로"><i data-icon="back"></i></button>
+      <h2>단어 도감</h2>
+      <span class="book-count tally"></span>
     </header>
     <div class="book-tabs"></div>
     <div class="book-grid"></div>
   </section>
 
   <div id="overlay"><div class="panel"></div></div>
+
+  <!-- 지하철 문 전환 -->
+  <div id="fade"><div class="door l"><i class="win"></i><i class="win"></i></div><div class="door r"><i class="win"></i><i class="win"></i></div></div>
+  <div id="loading">
+    <div class="ld-sign">
+      <div class="ld-now">이번 역은</div>
+      <div class="ld-name"></div>
+      <div class="bar-line"><div class="bar"><i data-bar></i></div><b class="ld-end"></b></div>
+      <div class="ld-tip"></div>
+    </div>
+    <button class="btn" id="loadBack"><i data-icon="back"></i><span>돌아가기</span></button>
+  </div>
+
   <div id="toast"></div>
-  <div id="rotate"><div>📱↻<p>아이패드를 <b>가로</b>로 돌려 주세요</p></div></div>
+  <div id="rotate"><div><i data-icon="rotate"></i><p>화면을 <b>가로</b>로 돌리거나 넓게 펼쳐 주세요</p><button class="btn" id="rotateSkip"><span>그냥 할래요</span></button></div></div>
 </div>
 
 <script src="js/data.js"></script>
 <script src="js/voice.js"></script>
+<script src="js/icons.js"></script>
 <script src="js/core.js"></script>
 <script src="js/cat.js"></script>
+<script src="js/music.js"></script>
+<script src="js/letters.js"></script>
 <script src="js/activities.js"></script>
 <script src="js/game.js"></script>
+<script type="module" src="js/scene3d.js" onerror="window._no3D='load'" onload="window._3dLoaded=true"></script>
 </body>
 </html>

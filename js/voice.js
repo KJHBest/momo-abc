@@ -7,11 +7,12 @@
 const VOICE_STYLE = {
   en: 'A warm, gentle young female kindergarten teacher with a clear American English accent. She speaks slowly and very clearly, with a bright, cheerful and encouraging tone, like reading a picture book to a five-year-old.',
   ko: 'A warm, gentle young Korean female kindergarten teacher speaking standard Seoul Korean. She speaks slowly and clearly with a bright, affectionate and encouraging tone, like reading a picture book to a five-year-old.',
+  npc: 'A cheerful, friendly cartoon animal character with a clear American English accent, greeting a small child on a New York street. Playful, bright and warm, speaking slowly and clearly.',
   phonics: 'A warm, gentle young female kindergarten teacher with a clear American English accent, demonstrating a single phonics sound for a child: short, crisp and clear, with no extra words.',
 };
 
 // 한국어로 읽는 알파벳 이름 (조사 계산용)
-const KO_LETTER = { a: '에이', b: '비', c: '씨', d: '디', e: '이', f: '에프', g: '지', h: '에이치', i: '아이', j: '제이', k: '케이', l: '엘', m: '엠', n: '엔', o: '오', p: '피', q: '큐', r: '알', s: '에스', t: '티', u: '유', v: '브이', w: '더블유', x: '엑스', y: '와이', z: '지' };
+const KO_LETTER = { a: '에이', b: '비', c: '씨', d: '디', e: '이', f: '에프', g: '지', h: '에이치', i: '아이', j: '제이', k: '케이', l: '엘', m: '엠', n: '엔', o: '오', p: '피', q: '큐', r: '알', s: '에스', t: '티', u: '유', v: '브이', w: '더블유', x: '엑스', y: '와이', z: '제트' };
 function josa(word, withBatchim, without) {
   const c = word.charCodeAt(word.length - 1) - 0xAC00;
   if (c < 0 || c > 11171) return without;
@@ -22,12 +23,12 @@ function josa(word, withBatchim, without) {
 
 // 고정 대사: id → [영어, 한국어]
 const SAY = {
-  start: ["Let's go for a walk!", '모모랑 산책 가자!'],
+  start: ["Let's explore New York!", '모모랑 뉴욕 골목을 탐험하자!'],
   hello: ['Hello, I am Momo!', '안녕, 나는 고양이 모모야!'],
-  tapPics: ['Tap the pictures!', '그림을 눌러 봐!'],
+  tapPics: ['Find the words!', '골목에서 단어를 찾아봐!'],
   collect: ["Let's collect the sounds!", '소리를 모아 보자!'],
   openGift: ['Great! Open the gift!', '잘했어! 이제 선물 상자를 열어 보자!'],
-  needAll: ['Find all the pictures first!', '그림을 모두 모아야 선물 상자가 열려요.'],
+  needAll: ['Find all the words first!', '단어를 모두 모아야 선물 상자가 열려요.'],
   great: ['Great!', '잘했어!'],
   yes: ['Yes!', '맞았어!'],
   goodJob: ['Good job!', '참 잘했어!'],
@@ -50,6 +51,26 @@ const SAY = {
   digraph: ['Two letters, one sound!', '두 글자가 만나서 한 소리를 내요.'],
   blend: ['Blend the sounds together!', '두 소리를 빠르게 이어서 읽어요.'],
   findOnWalk: ['Find it on your walk!', '산책하면서 찾아봐!'],
+  crossing: ['Look both ways!', '길을 건널 땐 양쪽을 잘 봐!'],
+  // 길 안내
+  tapWalk: ['Tap the ground. Momo will walk!', '바닥을 톡 눌러 봐! 모모가 걸어가!'],
+  tapWord: ['Tap it!', '반짝이는 걸 눌러 봐!'],
+  follow: ['This way! Follow the paw prints!', '이쪽이야! 발자국을 따라가 봐!'],
+  giftAgain: ['Tap the gift box again!', '선물 상자를 다시 눌러 봐!'],
+  pickLine: ['Pick a street!', '어느 거리로 갈까? 하나 눌러 봐!'],
+  pickStop: ['Pick a stop!', '어느 역으로 갈까? 반짝이는 역을 눌러 봐!'],
+  keepGoing: ['Keep walking?', '산책을 더 할까?'],
+  // 퀴즈 도움말
+  stayOnLine: ['Stay on the line!', '선을 따라 천천히 써 봐!'],
+  silent: ['Shh! This letter is quiet.', '쉿! 이 글자는 소리가 안 나.'],
+  whichSound: ['Which letters make this sound?', '이 소리는 어떤 글자일까?'],
+  // 거리에서 만나는 이웃들의 인사
+  npc1: ['Hi, Momo!', '안녕, 모모!'],
+  npc2: ['Nice to meet you!', '만나서 반가워!'],
+  npc3: ['Welcome to New York!', '뉴욕에 온 걸 환영해!'],
+  npc4: ['I like your scarf!', '목도리가 참 예쁘다!'],
+  npc5: ['Have a great day!', '좋은 하루 보내!'],
+  npc6: ['How are you today?', '오늘 기분이 어때?'],
 };
 
 // 글자별 대사 (퀴즈/따라 쓰기)
@@ -71,6 +92,13 @@ function letterSayKeys() {
   return keys;
 }
 
+/** 동화 낱말 가운데 WORDS 에 없는 것: 소문자, 앞뒤 문장부호 제거 */
+function storyTokens() {
+  const s = new Set();
+  STORIES.forEach(st => st.pages.forEach(pg => pg[0].split(/\s+/).forEach(tok => { const id = tok.replace(/[^A-Za-z'-]/g, '').toLowerCase(); if (id && !WORDS[id]) s.add(id); })));
+  return [...s];
+}
+
 /** 생성할 전체 목록: [{path, text, lang, style}] */
 function voiceJobs() {
   const jobs = [];
@@ -84,6 +112,9 @@ function voiceJobs() {
   'abcdefghijklmnopqrstuvwxyz'.split('').forEach(L => add(`en/letter/${L}`, `${L.toUpperCase()}.`, 'en'));
   // 파닉스 소리
   Object.entries(SOUND).forEach(([k, txt]) => add(`en/snd/${k}`, txt, 'en', 'phonics'));
+  [...RIMES, ...BLENDS].forEach(k => add(`en/snd/${k}`, k, 'en', 'phonics'));
+  // 동화에서 누르는 낱말 중 단어장에 없는 것 (단어장에 있으면 en/word 를 씀)
+  storyTokens().forEach(t => add(`en/tok/${t}`, t, 'en'));
   // 동화
   STORIES.forEach(st => st.pages.forEach((pg, i) => {
     add(`en/story/${st.id}_${i + 1}`, pg[0], 'en');
@@ -92,7 +123,7 @@ function voiceJobs() {
   // 대사
   [...Object.keys(SAY), ...letterSayKeys()].forEach(key => {
     const [en, ko] = voiceText(key);
-    add(`en/say/${key}`, en, 'en');
+    add(`en/say/${key}`, en, 'en', /^npc/.test(key) ? 'npc' : 'en');
     add(`ko/say/${key}`, ko, 'ko');
   });
   return jobs;

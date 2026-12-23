@@ -1,0 +1,3 @@
+/* 글꼴: 아직 구글에서 받아 옵니다. python tools/make_fonts.py 를 한 번 실행하면
+   필요한 글자만 담은 woff2 를 이 폴더에 저장하고 이 파일도 새로 써 줍니다 (그 뒤로는 구글에 접속하지 않음). */
+@import url('https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Bungee&family=Jua&display=swap');

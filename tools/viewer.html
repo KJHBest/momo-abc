@@ -1,0 +1,15 @@
+<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><title>3D 단어 모델 보기</title>
+<!-- 개발용: viewer.html?ids=apple,ant (없으면 전체) &cols=8&px=256 -->
+<style>body{margin:0;background:#f3e6d3;font:14px system-ui;color:#5a3d2b}#g{display:grid;gap:6px;padding:6px}figure{margin:0;background:#fffaf0;border-radius:10px;text-align:center;padding-bottom:4px}img{width:100%;display:block}figure.x{background:#ffc9c9}</style>
+<div id="g"></div><script src="../js/data.js"></script>
+<script type="module">
+import { Studio } from '../js/world/studio.js';
+const q = new URLSearchParams(location.search), g = document.getElementById('g');
+await Studio.ready;
+const ids = q.get('ids') ? q.get('ids').split(',') : Object.keys(WORDS);
+g.style.gridTemplateColumns = `repeat(${q.get('cols') || 6},1fr)`;
+let miss = 0;
+for (const id of ids) { let u = null, err = ''; try { u = await Studio.thumb(id, +(q.get('px') || 256)); } catch (e) { err = e.message; console.error(id, e); }
+  if (!u) miss++; const f = document.createElement('figure'); if (!u) f.className = 'x'; f.innerHTML = (u ? `<img src="${u}">` : `<div style="padding:30px">✕ ${err}</div>`) + `${WORDS[id]?.word || id} · ${WORDS[id]?.ko || ''}`; g.appendChild(f); }
+console.log(`models: ${ids.length - miss}/${ids.length}`); window.DONE = true;
+</script></html>

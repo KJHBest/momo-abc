@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ko"><meta charset="utf-8"><title>화면용 사진 찍기</title>
+<!-- 노선도·안내판에 쓰는 그림(assets/ui)을 게임 속 3D 모형으로 다시 찍는 페이지.
+     모모나 거리 모양을 크게 바꿨을 때만 열어서 [모두 내려받기] → assets/ui 에 넣으면 됩니다.
+     ?only=momo,hood  ?tpl= ?key= ?cam=x,y,z,tx,ty,tz (구도 시험용) -->
+<style>body{margin:16px;font:14px system-ui;background:#8fa9b8;color:#222}figure{display:inline-block;margin:6px;text-align:center}img{display:block;max-width:360px;background:repeating-conic-gradient(#fff 0 25%,#e6e6e6 0 50%) 0/16px 16px}button{font:inherit;padding:8px 14px}</style>
+<button id="save">모두 내려받기</button> <span id="msg">찍는 중…</span><div id="out"></div>
+<script src="../js/data.js"></script>
+<script type="module">
+import { THREE, rng } from '../js/world/kit.js';
+import { makeEnv } from '../js/world/env.js';
+import { THEMES } from '../js/world/themes.js';
+import { createMomo } from '../js/world/momo.js';
+import { makeLayout } from '../js/world/layout.js';
+const q = new URLSearchParams(location.search), only = (q.get('only') || 'momo,hood').split(','), out = window.PHOTOS = {}, box = document.getElementById('out');
+const R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+R.setPixelRatio(1); R.toneMapping = THREE.ACESFilmicToneMapping; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap;
+const add = (name, cv, type, ql) => { const u = cv.toDataURL(type, ql); out[name] = u; const f = document.createElement('figure'); f.innerHTML = `<img src="${u}">${name} · ${Math.round(u.length * .75 / 1024)}KB`; box.appendChild(f); };
+const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+
+/* ---------- 모모 ---------- */
+if (only.includes('momo')) {
+  const S = 1024, SS = R.setSize(S, S, false), scene = new THREE.Scene(); R.setClearColor(0, 0); R.toneMappingExposure = 1.04;
+  scene.environment = makeEnv(R, {}); scene.environmentIntensity = .55;
+  const sun = new THREE.DirectionalLight('#fff1dc', 2.7); sun.position.set(2.4, 5, 4.4); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -1.4, right: 1.4, top: 1.4, bottom: -1.4, near: .5, far: 14 }); sun.shadow.normalBias = .02;
+  const rim = new THREE.DirectionalLight('#bcd8ff', 1.2); rim.position.set(-3, 2, -2.6); scene.add(sun, rim);
+  const cam = new THREE.PerspectiveCamera(20, 1, .1, 40);
+  const shoot = ({ pose, act, speed = 0, t = 1.4, yaw, look, h = 1.5, d = 4.6, ty = .62, tx = 0 }) => {
+    const m = createMomo(); scene.add(m.group); m.group.rotation.y = yaw; m.setSpeed(speed); if (pose) m.setPose(pose); if (look) m.lookAt(new THREE.Vector3(...look));
+    const warm = act ? 60 : 0; for (let k = 0; k < warm; k++) m.update(1 / 60, k / 60); if (act) m.play(act);
+    for (let k = 0, n = Math.round(t * 120); k < n; k++) m.update(1 / 120, warm / 60 + k / 120);
+    cam.position.set(0, h, d); cam.lookAt(tx, ty, 0); R.clear(); R.render(scene, cam); R.render(scene, cam); scene.remove(m.group);
+    const c = canvas(S, S); c.getContext('2d').drawImage(R.domElement, 0, 0); return c;
+  };
+  // 빈 둘레를 잘라 낸 사각형
+  const bounds = (cs) => { let x0 = S, y0 = S, x1 = 0, y1 = 0; for (const c of cs) { const D = c.getContext('2d').getImageData(0, 0, S, S).data; for (let y = 0; y < S; y += 2) for (let x = 0; x < S; x += 2) if (D[(y * S + x) * 4 + 3] > 5) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } } return [x0 - 8, y0 - 8, x1 - x0 + 18, y1 - y0 + 18]; };
+  const cut = (c, [x, y, w, h], W, H = Math.round(W * h / w)) => { let s = c, sx = x, sy = y, sw = w, sh = h; const o = canvas(W, H), g = o.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(s, sx, sy, sw, sh, 0, 0, W, H); return o; };
+  const V = { walk: { speed: 4.6, t: +(q.get('wt') || 2.05), yaw: .8, h: 1.25 }, sit: { pose: 'sit', t: 2, yaw: .42, h: 1.2 }, hello: { act: 'wave', t: +(q.get('ht') || .95), yaw: .2, h: 1.2 } };
+  for (const k in V) { const c = shoot(V[k]); add(`momo-${k}.webp`, cut(c, bounds([c]), 380), "image/webp", .86); }
+  // 안내판에서 걷는 모모: 8컷을 옆으로 이은 띠. 한 걸음(두 발) 길이는 momo.js 의 걸음 주기에 맞춤
+  const N = 8, P = +(q.get('period') || .2932), cs = Array.from({ length: N }, (_, i) => shoot({ speed: 4.6, t: 2 + i * P / N, yaw: 1.2, h: 1.1 })), b = bounds(cs), W = 220, H = Math.round(W * b[3] / b[2]), st = canvas(W * N, H);
+  cs.forEach((c, i) => st.getContext('2d').drawImage(cut(c, b, W, H), i * W, 0)); add('momo-steps.webp', st, 'image/webp', .7); out.steps = { W, H, N };
+}
+
+/* ---------- 동네 여덟 곳의 엽서 사진 ---------- */
+if (only.includes('hood')) {
+  const W = 720, H = 480, SETS = window.HOODS || {
+    alphabet: { tpl: 'avenues', key: 'p1' }, village: { tpl: 'stoop', key: 'p2' }, autumn: { tpl: 'avenues', key: 'p3' }, dumbo: { tpl: 'plaza', key: 'p4' },
+    soho: { tpl: 'stoop', key: 'p5' }, chinatown: { tpl: 'avenues', key: 'p6' }, snow: { tpl: 'plaza', key: 'p7' }, broadway: { tpl: 'avenues', key: 'p8' },
+  };
+  const TWO = { alphabet: { tpl: 'stoop', key: 'r1' }, village: { tpl: 'court', key: 'r2' }, autumn: { tpl: 'zigzag', key: 'r3' }, dumbo: { tpl: 'avenues', key: 'r4' }, soho: { tpl: 'zigzag', key: 'r5' }, chinatown: { tpl: 'stoop', key: 'r6' }, snow: { tpl: 'stoop', key: 'r7' }, broadway: { tpl: 'plaza', key: 'r8' } };
+  for (const k in TWO) SETS[k + '-b'] = TWO[k]; // 두 번째 장소
+  for (const id of (q.get('themes') || Object.keys(SETS).join()).split(',')) {
+    const o = { ...SETS[id] }; if (q.get('tpl')) o.tpl = q.get('tpl'); if (q.get('key')) o.key = q.get('key'); if (q.get('cam')) o.cam = q.get('cam').split(',').map(Number);
+    const L = makeLayout(o.key, 3, o.tpl), th = id.replace('-b', ''), T = { id: th, ...THEMES[th] }, scene = new THREE.Scene(); R.setSize(W * 2, H * 2, false); R.setClearColor('#000', 1); R.toneMappingExposure = T.exposure;
+    const words = ['momo', 'meow', 'hello'].map(t => ({ id: 'cat', text: t, hl: [true] }));
+    const ctx = { L, T, renderer: R, scene, quality: 'high', q: rng(o.key), opts: { mural: { big: 'ABC', small: 'New York' }, words } }, mods = {};
+    for (const n of ['sky', 'street', 'buildings', 'props', 'life']) { try { const M = await import(`../js/world/city/${n}.js`), m = await M.create(ctx); mods[n] = m; scene.add(m.group); (m.obstacles || []).forEach(b => L.nav.block(b)); } catch (e) { console.warn(id, n, e); } }
+    const s = L.start, c = o.cam || [0, 2.5, 3.4, 0, 2.7, -9], cam = new THREE.PerspectiveCamera(o.fov || 52, W / H, .1, 600); cam.position.set(s.x + c[0], c[1], s.z + c[2]); cam.lookAt(s.x + c[3], c[4], s.z + c[5]);
+    const f = { x: s.x, z: s.z - 8 }, info = { momo: { x: f.x, z: f.z + 40, speed: 0 }, cam, focus: f, busy: false, walk: false };
+    if (mods.buildings) mods.buildings.signs.forEach(g => g.set(true));
+    for (let i = 0; i < 90; i++) for (const m of Object.values(mods)) m.update && m.update(1 / 30, i / 30, info);
+    R.render(scene, cam); R.render(scene, cam);
+    const cv = canvas(W, H), g = cv.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(R.domElement, 0, 0, W, H); add(`hood-${id}.webp`, cv, 'image/webp', .74);
+    for (const m of Object.values(mods)) m.dispose && m.dispose();
+  }
+}
+document.getElementById('msg').textContent = '다 찍었어요.';
+document.getElementById('save').onclick = () => Object.entries(out).forEach(([n, u], i) => { if (typeof u !== 'string') return; setTimeout(() => { const a = document.createElement('a'); a.href = u; a.download = n; a.click(); }, i * 250); });
+window.DONE = true;
+</script>
+</html>

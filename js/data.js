@@ -50,6 +50,9 @@ const SOUND = {
   ee: 'ee', ea: 'ee', ai: 'ay', ay: 'ay', oa: 'oh', ow: 'oh', oo: 'ooh', igh: 'eye',
   ar: 'ar', or: 'or', er: 'er', ir: 'er', ur: 'er', air: 'air', yoo: 'you', ou: 'ow',
 };
+// 단어 가족(-at)과 자음 이어 읽기(st)도 통째로 녹음해 둔 소리가 있음 (en/snd/at, en/snd/st …)
+const RIMES = ['at', 'an', 'ap', 'ag', 'en', 'et', 'ed', 'ig', 'in', 'it', 'ip', 'og', 'op', 'ot', 'ug', 'un'];
+const BLENDS = ['bl', 'cl', 'fl', 'pl', 'sl', 'br', 'cr', 'dr', 'fr', 'gr', 'tr', 'st', 'sn', 'sp', 'sw'];
 const LETTER_NAME = {
   a: 'ay', b: 'bee', c: 'see', d: 'dee', e: 'ee', f: 'eff', g: 'jee', h: 'aitch', i: 'eye', j: 'jay',
   k: 'kay', l: 'el', m: 'em', n: 'en', o: 'oh', p: 'pee', q: 'cue', r: 'ar', s: 'ess', t: 'tee',
@@ -79,7 +82,7 @@ W('igloo', '이글루', '🛖', 'a round snow igloo'); W('insect', '곤충', '�
 W('jellyfish', '해파리', '🪼', 'a cute pink jellyfish'); W('juice', '주스', '🧃', 'a glass of orange juice with a straw'); W('jar', '병', '🫙', 'a glass jar of strawberry jam'); W('jet', '제트기', '✈️', 'a small cute jet airplane');
 W('kite', '연', '🪁', 'a colorful diamond kite with a ribbon tail', 'k i=igh t e='); W('key', '열쇠', '🔑', 'a golden old-fashioned key'); W('kangaroo', '캥거루', '🦘', 'a kangaroo with a baby in its pouch'); W('koala', '코알라', '🐨', 'a cute koala hugging a branch');
 W('lion', '사자', '🦁', 'a friendly lion with a fluffy mane'); W('lemon', '레몬', '🍋', 'a yellow lemon with a leaf'); W('leaf', '나뭇잎', '🍃', 'a single green leaf'); W('log', '통나무', '🪵', 'a wooden log');
-W('moon', '달', '🌙', 'a smiling crescent moon'); W('monkey', '원숭이', '🐒', 'a playful little monkey'); W('milk', '우유', '🥛', 'a glass of milk'); W('mouse', '쥐', '🐭', 'a tiny gray mouse with big ears');
+W('moon', '달', '🌙', 'a smiling crescent moon'); W('monkey', '원숭이', '🐒', 'a playful little monkey'); W('milk', '우유', '🥛', 'a glass of milk'); W('mouse', '생쥐', '🐭', 'a tiny gray mouse with big ears');
 W('nest', '둥지', '🪺', 'a bird nest with three blue eggs'); W('nose', '코', '👃', 'a cute cartoon nose', 'n o=oa s=z e='); W('nut', '견과', '🥜', 'a brown acorn nut'); W('net', '그물', '🥅', 'a butterfly net');
 W('octopus', '문어', '🐙', 'a cute purple octopus'); W('ox', '황소', '🐂', 'a strong friendly brown ox'); W('otter', '수달', '🦦', 'a cute otter floating on its back'); W('olive', '올리브', '🫒', 'green olives on a little branch');
 W('pig', '돼지', '🐷', 'a cute pink pig'); W('pizza', '피자', '🍕', 'a slice of cheese pizza'); W('panda', '판다', '🐼', 'a cute panda eating bamboo'); W('pear', '배', '🍐', 'a green pear');
@@ -95,7 +98,7 @@ W('yoyo', '요요', '🪀', 'a red yo-yo toy', null, 'yo-yo'); W('yak', '야크'
 W('zebra', '얼룩말', '🦓', 'a cute zebra'); W('zipper', '지퍼', '🤐', 'a zipper on a blue jacket'); W('zero', '영', '0️⃣', 'a big round number zero made of donut'); W('zoo', '동물원', '🦒', 'a zoo entrance gate with a giraffe peeking out');
 
 // ── Short vowels
-W('bat', '박쥐', '🦇', 'a cute little bat animal with wings open'); W('rat', '쥐', '🐀', 'a cute little gray rat');
+W('bat', '박쥐', '🦇', 'a cute little bat animal with wings open'); W('rat', '큰 쥐', '🐀', 'a cute little gray rat');
 W('fan', '선풍기', '🪭', 'a small electric fan'); W('can', '깡통', '🥫', 'a tin can'); W('pan', '프라이팬', '🍳', 'a frying pan with an egg');
 W('cap', '야구모자', '🧢', 'a blue baseball cap'); W('map', '지도', '🗺️', 'a treasure map'); W('nap', '낮잠', '😴', 'a kitten taking a nap on a cushion'); W('tap', '수도꼭지', '🚰', 'a water tap dripping water');
 W('bag', '가방', '👜', 'a red school bag'); W('tag', '꼬리표', '🏷️', 'a price tag with a string'); W('wag', '꼬리 흔들기', '🐕', 'a happy puppy wagging its tail'); W('rag', '걸레', '🧽', 'a folded cleaning rag cloth');
@@ -110,7 +113,7 @@ W('jog', '조깅', '🏃', 'a child jogging in the park'); W('fog', '안개', '�
 W('mop', '대걸레', '🧹', 'a mop and a bucket'); W('top', '팽이', '🪀', 'a spinning wooden top toy'); W('hop', '깡충', '🐇', 'a bunny hopping'); W('pop', '펑!', '🎈', 'a balloon popping with confetti');
 W('pot', '냄비', '🍲', 'a cooking pot with soup'); W('hot', '뜨거운', '🔥', 'a steaming hot bowl of soup'); W('dot', '점', '🔵', 'colorful polka dots');
 W('bug', '벌레', '🐛', 'a cute green bug'); W('mug', '머그컵', '☕', 'a mug of hot cocoa'); W('hug', '안아주기', '🤗', 'two kittens hugging'); W('rug', '깔개', '🟫', 'a round cozy rug carpet');
-W('bun', '빵', '🍞', 'a soft round bread bun'); W('run', '달리다', '🏃', 'a child running fast'); W('fun', '재미', '🎉', 'children having fun with confetti and balloons');
+W('bun', '둥근 빵', '🍞', 'a soft round bread bun'); W('run', '달리다', '🏃', 'a child running fast'); W('fun', '재미', '🎉', 'children having fun with confetti and balloons');
 W('cub', '새끼 곰', '🐻', 'a baby bear cub'); W('tub', '욕조', '🛁', 'a bathtub full of bubbles'); W('cup', '컵', '🥤', 'a cup'); W('pup', '강아지', '🐶', 'a tiny puppy');
 
 // ── Digraphs
@@ -126,9 +129,9 @@ W('phone', '전화기', '📱', 'a cute retro telephone', 'ph o=oa n e='); W('ph
 W('block', '블록', '🧱', 'colorful toy building blocks'); W('blue', '파란색', '🔵', 'a blue paint splash with blueberries', 'b l ue=oo'); W('blink', '눈 깜빡', '😉', 'a kitten winking one eye');
 W('clap', '박수', '👏', 'two hands clapping'); W('clam', '조개', '🦪', 'a cute clam shell');
 W('flag', '깃발', '🚩', 'a red flag on a pole'); W('fly', '파리', '🪰', 'a cute cartoon fly', 'f l y=igh'); W('flame', '불꽃', '🔥', 'a candle flame', 'f l a=ay m e=');
-W('plane', '비행기', '✈️', 'a cute airplane', 'p l a=ay n e='); W('plate', '접시', '🍽️', 'a white plate with a fork and spoon', 'p l a=ay t e='); W('plant', '화분', '🪴', 'a green plant in a pot');
+W('plane', '비행기', '✈️', 'a cute airplane', 'p l a=ay n e='); W('plate', '접시', '🍽️', 'a white plate with a fork and spoon', 'p l a=ay t e='); W('plant', '식물', '🪴', 'a green plant in a pot');
 W('sled', '썰매', '🛷', 'a wooden sled on snow'); W('slide', '미끄럼틀', '🛝', 'a playground slide', 's l i=igh d e='); W('sleep', '잠자기', '😴', 'a kitten sleeping in a basket');
-W('bread', '빵', '🍞', 'a loaf of bread', 'b r ea=e d'); W('brush', '칫솔', '🪥', 'a toothbrush with toothpaste'); W('bridge', '다리', '🌉', 'a small wooden bridge over a stream');
+W('bread', '빵', '🍞', 'a loaf of bread', 'b r ea=e d'); W('brush', '붓', '🖌️', 'a paintbrush with wet red paint on its tip'); W('bridge', '다리', '🌉', 'a small wooden bridge over a stream');
 W('crab', '게', '🦀', 'a cute red crab'); W('crown', '왕관', '👑', 'a golden crown with jewels', 'c r ow=ou n'); W('cricket', '귀뚜라미', '🦗', 'a cute green cricket');
 W('dress', '드레스', '👗', 'a pink dress'); W('drip', '똑똑 물방울', '💧', 'a water drop dripping from a tap');
 W('frame', '액자', '🖼️', 'an empty wooden picture frame', 'f r a=ay m e='); W('fries', '감자튀김', '🍟', 'french fries in a red box', 'f r ie=igh s=z');
@@ -137,24 +140,38 @@ W('train', '기차', '🚂', 'a cute steam train'); W('truck', '트럭', '🚚',
 W('stop', '멈춰', '🛑', 'a red stop sign without letters'); W('stick', '막대기', '🥢', 'a wooden stick');
 W('snail', '달팽이', '🐌', 'a cute snail with a spiral shell'); W('snow', '눈', '❄️', 'falling snowflakes and a little snow pile');
 W('spoon', '숟가락', '🥄', 'a silver spoon'); W('spider', '거미', '🕷️', 'a cute friendly spider', 's p i=igh d er'); W('spin', '빙글빙글', '🌀', 'a kitten spinning around happily');
-W('swim', '수영', '🏊', 'a child swimming in a pool'); W('sweet', '사탕', '🍬', 'colorful wrapped candies');
+W('swim', '수영', '🏊', 'a child swimming in a pool'); W('swan', '백조', '🦢', 'a white swan floating on a pond', 's w a=o n');
 
 // ── Long vowels / R-controlled
 W('gate', '대문', '🚧', 'a wooden garden gate', 'g a=ay t e='); W('game', '게임', '🎮', 'a colorful toy video game controller', 'g a=ay m e='); W('cape', '망토', '🦸', 'a red superhero cape', 'c a=ay p e=');
 W('bike', '자전거', '🚲', 'a cute bicycle', 'b i=igh k e='); W('five', '다섯', '5️⃣', 'five colorful stars', 'f i=igh v e='); W('dice', '주사위', '🎲', 'two dice', 'd i=igh c=s e=');
-W('bone', '뼈다귀', '🦴', 'a dog bone', 'b o=oa n e='); W('home', '집', '🏡', 'a cozy home with a garden', 'h o=oa m e=');
-W('cube', '정육면체', '🧊', 'a colorful toy cube', 'c u=yoo b e='); W('flute', '플루트', '🪈', 'a silver flute', 'f l u=oo t e='); W('mule', '노새', '🫏', 'a cute gray mule', 'm u=yoo l e='); W('tube', '튜브', '🛟', 'a striped swim ring tube', 't u=oo b e=');
+W('bone', '뼈다귀', '🦴', 'a dog bone', 'b o=oa n e='); W('home', '우리 집', '🏡', 'a cozy home with a garden', 'h o=oa m e=');
+W('cube', '정육면체', '🧊', 'a colorful toy cube', 'c u=yoo b e='); W('cute', '귀여운', '🥰', 'a tiny baby bunny with big shiny eyes and hearts', 'c u=yoo t e='); W('mule', '노새', '🫏', 'a cute gray mule', 'm u=yoo l e='); W('mute', '음소거', '🔇', 'a loudspeaker with a red slash across it', 'm u=yoo t e=');
 W('bee', '벌', '🐝', 'a cute bumble bee'); W('sheep', '양', '🐑', 'a fluffy white sheep'); W('feet', '발', '🦶', 'two little bare feet');
 W('tea', '차', '🍵', 'a cup of tea'); W('sea', '바다', '🌊', 'blue sea waves');
 W('rain', '비', '🌧️', 'a raincloud with raindrops'); W('mail', '우편', '📬', 'a mailbox with letters');
 W('day', '낮', '🌞', 'a bright sunny day in a meadow'); W('hay', '건초', '🌾', 'a pile of golden hay'); W('tray', '쟁반', '🍽️', 'a wooden serving tray with cookies'); W('play', '놀이', '🧸', 'kids playing with toys');
 W('boat', '보트', '⛵', 'a little sailboat'); W('coat', '외투', '🧥', 'a warm red coat'); W('soap', '비누', '🧼', 'a bar of soap with bubbles');
 W('bowl', '그릇', '🥣', 'a bowl of cereal'); W('window', '창문', '🪟', 'a cozy window with curtains'); W('pillow', '베개', '🛏️', 'a fluffy pillow', 'p i ll ow');
-W('light', '불빛', '💡', 'a glowing light bulb'); W('night', '밤', '🌃', 'a starry night sky with a moon'); W('knight', '기사', '🛡️', 'a cute little knight in shiny armor', 'k= n igh t'); W('high', '높이', '🪁', 'a kite flying high in the sky');
+W('light', '불빛', '💡', 'a glowing light bulb'); W('night', '밤', '🌃', 'a starry night sky with a moon'); W('knight', '기사', '🛡️', 'a cute little knight in shiny armor', 'k= n igh t'); W('high', '높은', '🪁', 'a kite flying high in the sky');
 W('boot', '장화', '👢', 'a yellow rain boot');
 W('shark', '상어', '🦈', 'a friendly cartoon shark'); W('farm', '농장', '🚜', 'a little farm with a tractor');
 W('fork', '포크', '🍴', 'a silver fork'); W('corn', '옥수수', '🌽', 'an ear of corn'); W('horn', '나팔', '📯', 'a golden horn instrument'); W('storm', '폭풍', '⛈️', 'a storm cloud with lightning');
-W('bird', '새', '🐦', 'a cute blue bird', 'b ir d'); W('girl', '소녀', '👧', 'a smiling little girl', 'g ir l'); W('shirt', '셔츠', '👕', 'a striped t-shirt', 'sh ir t'); W('purse', '지갑', '👛', 'a cute pink purse', 'p ur s e=');
+W('bird', '새', '🐦', 'a cute blue bird', 'b ir d'); W('girl', '소녀', '👧', 'a smiling little girl', 'g ir l'); W('shirt', '셔츠', '👕', 'a striped t-shirt', 'sh ir t'); W('purse', '핸드백', '👛', 'a cute pink purse', 'p ur s e=');
+
+/* ---------- 그림만 봤을 때 떠오르는 다른 이름 ----------
+   퀴즈의 틀린 보기로 "답도 될 수 있는 그림"이 나오지 않게 거르는 데 씀. (단어 자기 이름은 적지 않아도 됨) */
+const LOOKS = {
+  quiet: ['cat'], under: ['cat'], upset: ['cat'], nap: ['cat', 'sleep'], sleep: ['nap', 'bed'], sip: ['cat', 'juice', 'cup'], sit: ['cat', 'chair'], fed: ['cat', 'bowl'], blink: ['cat', 'wink'], grin: ['cat'], spin: ['cat'], cape: ['cat', 'hero'], hug: ['cat'], vet: ['cat', 'doctor'], up: ['balloon'],
+  pup: ['dog'], wag: ['dog'], dig: ['dog'], wet: ['dog'], pet: ['dog'], bath: ['dog', 'tub'], tub: ['bath'], dog: ['pup'],
+  mug: ['cup', 'cocoa'], cup: ['mug'], tea: ['cup', 'mug'], win: ['cup', 'trophy'], hot: ['pot', 'soup', 'bowl'], pot: ['soup'], bowl: ['cereal'], dip: ['carrot', 'bowl'],
+  zip: ['zipper', 'jacket'], zipper: ['zip'], coat: ['jacket'], bag: ['backpack'], purse: ['bag'], taxi: ['car', 'cab'], van: ['car'], car: ['taxi'],
+  envelope: ['letter', 'mail'], mail: ['letter', 'envelope'], insect: ['bug', 'ladybug'], bug: ['insect'], cricket: ['bug', 'insect'], fly: ['bug', 'insect'], nut: ['acorn'], gift: ['box', 'present'], box: ['gift'], juice: ['orange'], jar: ['cookie'], olive: ['fruit'],
+  run: ['jog'], jog: ['run'], rain: ['storm', 'cloud'], storm: ['rain', 'cloud'], high: ['tower', 'cat'], cub: ['bear'], den: ['bear', 'cub', 'cave'], bear: ['cub'], home: ['house'], house: ['home'], rat: ['mouse'], mouse: ['rat'],
+  hen: ['chicken'], chick: ['bird'], duck: ['bird'], swan: ['duck', 'bird'], wing: ['bird'], bird: ['chick'], shell: ['clam'], clam: ['shell'], shark: ['fish'], fin: ['shark'], whale: ['fish'], dolphin: ['fish'], fish: ['dolphin'], sea: ['wave', 'fish'],
+  mule: ['donkey', 'horse'], horse: ['mule'], hop: ['rabbit', 'bunny'], rabbit: ['bunny'], cute: ['rabbit', 'bunny'], feet: ['foot'], teeth: ['mouth'], lip: ['mouth'], nose: ['face'], bread: ['bun', 'toast'], bun: ['bread'], flame: ['fire'], hit: ['bat', 'baseball'], bat: ['animal'], ship: ['boat'], boat: ['ship'], jet: ['plane', 'airplane'], plane: ['jet', 'airplane'],
+  photo: ['camera'], snow: ['snowman', 'ice'], day: ['sun'], sun: ['day'], night: ['moon'], moon: ['night'], red: ['apple', 'paint'], yellow: ['banana', 'lemon', 'paint'], blue: ['paint'], brush: ['paint'], play: ['toy', 'kid'], fun: ['kid'], girl: ['kid'], swim: ['pool'], king: ['crown'], crown: ['king'], queen: ['crown'], bin: ['trash'], shirt: ['clothes'], plant: ['leaf', 'pot'], leaf: ['plant'], grass: ['plant'], three: ['duck'], corn: ['vegetable'],
+};
 
 /* ---------- 챕터 / 스테이지 ---------- */
 const ALPHA_WORDS = {
@@ -171,7 +188,7 @@ const ALPHA_WORDS = {
 
 const CHAPTERS = [
   {
-    id: 'abc', type: 'alphabet', title: 'ABC Forest', ko: '알파벳 숲길', emoji: '🔤', color: '#ff9f6b',
+    id: 'abc', type: 'alphabet', title: 'Alphabet Avenue', ko: '알파벳 애비뉴', line: 'A', emoji: '🔤', color: '#ff9f6b',
     desc: 'A부터 Z까지 글자 이름과 첫소리',
     stages: Object.keys(ALPHA_WORDS).map((L, i) => ({
       id: 'abc-' + L, label: L.toUpperCase() + L, letter: L,
@@ -180,7 +197,7 @@ const CHAPTERS = [
     })),
   },
   {
-    id: 'short', type: 'phonics', title: 'Short Vowel Town', ko: '짧은 모음 마을', emoji: '🏘️', color: '#5cc8a8',
+    id: 'short', type: 'phonics', title: 'Short Vowel Street', ko: '짧은 모음 스트리트', line: 'a', emoji: '🏘️', color: '#5cc8a8',
     desc: 'cat, pig, dog… 세 글자 단어 소리 합치기',
     stages: [
       ['at', ['cat', 'hat', 'bat', 'rat'], '짧은 a'], ['an', ['fan', 'van', 'can', 'pan'], '짧은 a'],
@@ -197,7 +214,7 @@ const CHAPTERS = [
     })),
   },
   {
-    id: 'digraph', type: 'phonics', title: 'Buddy Letters', ko: '단짝 글자 바닷가', emoji: '🐚', color: '#59a9f0',
+    id: 'digraph', type: 'phonics', title: 'Buddy Letters Bridge', ko: '단짝 글자 브리지', line: 'sh', emoji: '🌉', color: '#59a9f0',
     desc: 'sh, ch, th… 두 글자가 한 소리',
     stages: [
       ['sh', ['ship', 'shell', 'shoe', 'fish']], ['ch', ['chick', 'cheese', 'chair', 'peach']],
@@ -209,24 +226,24 @@ const CHAPTERS = [
     })),
   },
   {
-    id: 'blend', type: 'phonics', title: 'Blend Hills', ko: '이어 읽기 언덕', emoji: '⛰️', color: '#a487f0',
+    id: 'blend', type: 'phonics', title: 'Blend Broadway', ko: '이어 읽기 브로드웨이', line: 'bl', emoji: '🎭', color: '#a487f0',
     desc: 'bl, tr, st… 두 소리를 빠르게 이어요',
     stages: [
       ['bl', ['block', 'blue', 'blink']], ['cl', ['clock', 'clap', 'clam']], ['fl', ['flag', 'fly', 'flame']],
       ['pl', ['plane', 'plate', 'plant']], ['sl', ['sled', 'slide', 'sleep']], ['br', ['bread', 'brush', 'bridge']],
       ['cr', ['crab', 'crown', 'cricket']], ['dr', ['drum', 'dress', 'drip']], ['fr', ['frog', 'frame', 'fries']],
       ['gr', ['grapes', 'grass', 'grin']], ['tr', ['train', 'tree', 'truck']], ['st', ['star', 'stop', 'stick']],
-      ['sn', ['snake', 'snail', 'snow']], ['sp', ['spoon', 'spider', 'spin']], ['sw', ['swim', 'sweet', 'swing']],
+      ['sn', ['snake', 'snail', 'snow']], ['sp', ['spoon', 'spider', 'spin']], ['sw', ['swim', 'swan', 'swing']],
     ].map(([k, words], i) => ({
       id: 'bl-' + k, label: k, ko: '자음 이어 읽기', words, hl: [k], hlMode: 'first', biome: BIOME_ORDER[(i + 2) % BIOME_ORDER.length],
     })),
   },
   {
-    id: 'long', type: 'phonics', title: 'Long Vowel Sky', ko: '긴 모음 하늘길', emoji: '🌈', color: '#f2b53a',
+    id: 'long', type: 'phonics', title: 'Long Vowel Skyline', ko: '긴 모음 스카이라인', line: 'ee', emoji: '🏙️', color: '#f2b53a',
     desc: '매직 e, ee, ai, oa… 모음이 제 이름을 말해요',
     stages: [
       ['a_e', ['cake', 'gate', 'game', 'cape'], ['a', 'e'], '매직 e: a'], ['i_e', ['kite', 'bike', 'five', 'dice'], ['i', 'e'], '매직 e: i'],
-      ['o_e', ['rose', 'bone', 'nose', 'home'], ['o', 'e'], '매직 e: o'], ['u_e', ['cube', 'flute', 'mule', 'tube'], ['u', 'e'], '매직 e: u'],
+      ['o_e', ['rose', 'bone', 'nose', 'home'], ['o', 'e'], '매직 e: o'], ['u_e', ['cube', 'mule', 'cute', 'mute'], ['u', 'e'], '매직 e: u'],
       ['ee', ['bee', 'tree', 'sheep', 'feet']], ['ea', ['leaf', 'tea', 'sea', 'peach']],
       ['ai', ['rain', 'snail', 'train', 'mail']], ['ay', ['day', 'hay', 'tray', 'play']],
       ['oa', ['boat', 'goat', 'coat', 'soap']], ['ow', ['snow', 'bowl', 'window', 'pillow']],
@@ -239,7 +256,7 @@ const CHAPTERS = [
     })),
   },
   {
-    id: 'story', type: 'story', title: 'Story Time', ko: '모모의 그림책', emoji: '📖', color: '#ef7fa8',
+    id: 'story', type: 'story', title: 'Rooftop Stories', ko: '모모의 옥상 그림책', line: '', emoji: '📖', color: '#ef7fa8',
     desc: '배운 소리로 짧은 동화 읽기',
     stages: [], // 아래 STORIES 로 채움
   },
