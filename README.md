@@ -177,4 +177,4 @@ catstory/
 
 ## 사용한 것
 - [three.js](https://threejs.org) r188, MIT 라이선스 (`vendor/three.LICENSE.txt`)
-- 글꼴: Google Fonts의 Jua, Andika, Bungee
+- 글꼴: Jua, Andika, Bungee (SIL Open Font License 1.1, `assets/fonts/OFL-*.txt`). 게임에 나오는 글자만 담아 넣었으므로, 새 한글 문구를 추가하면 `python tools/make_fonts.py` 를 다시 실행하세요
